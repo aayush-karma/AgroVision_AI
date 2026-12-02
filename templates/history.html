@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History — AgroVision AI Tomato Health Log{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="history-header">
+        <div>
+            <h1 class="page-title">Tomato Analysis History Log</h1>
+            <p class="page-subtitle">All past tomato leaf predictions and foliar health records saved securely in the local SQLite database (<code>agrovision.db</code>).</p>
+        </div>
+        <div class="history-header-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>New Diagnosis</span>
+            </a>
+            {% if records %}
+            <button type="button" class="btn btn-danger-outline" id="btn-clear-history">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                <span>Clear All Logs</span>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Stats Summary Cards -->
+    <div class="stats-ribbon stats-ribbon-tomato mb-4">
+        <div class="stat-box">
+            <span class="stat-number">{{ stats.total }}</span>
+            <span class="stat-label">Total Logged</span>
+        </div>
+        <div class="stat-box healthy">
+            <span class="stat-number">{{ stats.healthy }}</span>
+            <span class="stat-label">Healthy</span>
+        </div>
+        <div class="stat-box bacterial">
+            <span class="stat-number">{{ stats.bacterial_spot }}</span>
+            <span class="stat-label">Bacterial Spot</span>
+        </div>
+        <div class="stat-box early">
+            <span class="stat-number">{{ stats.early_blight }}</span>
+            <span class="stat-label">Early Blight</span>
+        </div>
+        <div class="stat-box late">
+            <span class="stat-number">{{ stats.late_blight }}</span>
+            <span class="stat-label">Late Blight</span>
+        </div>
+        <div class="stat-box septoria">
+            <span class="stat-number">{{ stats.septoria_leaf_spot }}</span>
+            <span class="stat-label">Septoria Spot</span>
+        </div>
+        <div class="stat-box ylcv">
+            <span class="stat-number">{{ stats.yellow_leaf_curl_virus }}</span>
+            <span class="stat-label">Leaf Curl Virus</span>
+        </div>
+    </div>
+
+    <!-- Search / Filter Bar -->
+    <div class="filter-bar">
+        <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="history-search" placeholder="Search by condition or filename..." class="search-input">
+        </div>
+        <div class="filter-chips">
+            <button class="chip active" data-filter="all">All ({{ stats.total }})</button>
+            <button class="chip" data-filter="Healthy">Healthy</button>
+            <button class="chip" data-filter="Bacterial Spot">Bacterial Spot</button>
+            <button class="chip" data-filter="Early Blight">Early Blight</button>
+            <button class="chip" data-filter="Late Blight">Late Blight</button>
+            <button class="chip" data-filter="Septoria Leaf Spot">Septoria Spot</button>
+            <button class="chip" data-filter="Yellow Leaf Curl Virus">Leaf Curl Virus</button>
+        </div>
+    </div>
+
+    <!-- History Data Table Card -->
+    <div class="card table-card">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="history-table" id="history-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Leaf Thumbnail</th>
+                        <th>File Name</th>
+                        <th>Predicted Condition</th>
+                        <th>Confidence</th>
+                        <th>Date & Time</th>
+                        <th>Care Summary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in records %}
+                    <tr class="history-row" data-condition="{{ item.predicted_class }}">
+                        <td class="record-id">#{{ item.id }}</td>
+                        <td class="thumbnail-col">
+                            <img src="{{ url_for('serve_upload', filename=item.filename) }}" alt="Leaf" class="table-thumbnail" onerror="this.src='{{ url_for('static', filename='images/placeholder.png') }}';">
+                        </td>
+                        <td class="filename-col" title="{{ item.filename }}">
+                            <code>{{ item.filename }}</code>
+                        </td>
+                        <td>
+                            {% if item.predicted_class == 'Healthy' %}
+                                <span class="badge badge-healthy">Healthy</span>
+                            {% elif item.predicted_class == 'Bacterial Spot' %}
+                                <span class="badge badge-bacterial">Bacterial Spot</span>
+                            {% elif item.predicted_class == 'Early Blight' %}
+                                <span class="badge badge-early">Early Blight</span>
+                            {% elif item.predicted_class == 'Late Blight' %}
+                                <span class="badge badge-late">Late Blight</span>
+                            {% elif item.predicted_class == 'Septoria Leaf Spot' %}
+                                <span class="badge badge-septoria">Septoria Spot</span>
+                            {% elif item.predicted_class == 'Yellow Leaf Curl Virus' %}
+                                <span class="badge badge-ylcv">Leaf Curl Virus</span>
+                            {% else %}
+                                <span class="badge badge-neutral">{{ item.predicted_class }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="confidence-col">
+                            <div class="table-conf-wrapper">
+                                <span class="table-conf-val">{{ item.confidence }}%</span>
+                                <div class="table-conf-track">
+                                    <div class="table-conf-fill {% if item.predicted_class == 'Healthy' %}healthy-fill{% elif item.predicted_class == 'Bacterial Spot' %}bacterial-fill{% elif item.predicted_class == 'Early Blight' %}early-fill{% elif item.predicted_class == 'Late Blight' %}late-fill{% elif item.predicted_class == 'Septoria Leaf Spot' %}septoria-fill{% else %}ylcv-fill{% endif %}" style="width: {{ item.confidence }}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="date-col">
+                            <span class="timestamp-text">{{ item.timestamp }}</span>
+                        </td>
+                        <td class="guidance-col">
+                            <span class="guidance-snippet" title="{{ item.guidance_summary }}">
+                                {{ item.guidance_summary or 'General tomato crop monitoring advised.' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-history">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </div>
+            <h3>No Analysis History Yet</h3>
+            <p>Diagnose your first tomato leaf to automatically save classification records to SQLite.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary mt-3">Start First Diagnosis</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

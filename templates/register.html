@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — AgroVision AI Tomato Health Diagnostic{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <!-- Left Visual Hero Panel -->
+        <div class="auth-hero" style="background-image: linear-gradient(135deg, rgba(6, 78, 59, 0.88) 0%, rgba(15, 23, 42, 0.92) 100%), url('{{ url_for('static', filename='images/tomato_leaf_auth.jpg') }}');">
+            <div class="auth-hero-overlay"></div>
+            <div class="auth-hero-content">
+                <div class="auth-hero-badge">
+                    <span class="badge-pulsing-dot"></span>
+                    <span>Farmer & Researcher Portal</span>
+                </div>
+
+                <h1 class="auth-hero-title">Start Your Precision Crop Health Journey</h1>
+                <p class="auth-hero-subtitle">
+                    Create an AgroVision account to keep an automated history of all tomato leaf scans, confidence scores, and crop protection advisories.
+                </p>
+
+                <div class="auth-features-list">
+                    <div class="auth-feature-item">
+                        <div class="feature-icon-circle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </div>
+                        <div>
+                            <strong>Scan History Tracking</strong>
+                            <p>Every analysis saved with image path, timestamp & diagnosis</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-item">
+                        <div class="feature-icon-circle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </div>
+                        <div>
+                            <strong>Zero Cloud Dependence</strong>
+                            <p>Lightweight local SQLite storage with salted SHA-256 password security</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-item">
+                        <div class="feature-icon-circle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </div>
+                        <div>
+                            <strong>Instant Agronomic Guidance</strong>
+                            <p>Scientific pathogen identification and cultural management tips</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auth-hero-footer">
+                    <span>Designed for Agriculture Students & Farming Communities</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Form Panel -->
+        <div class="auth-form-container">
+            <div class="auth-header">
+                <div class="auth-logo-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="auth-logo-svg">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor"></circle>
+                        <path d="M12 3c-1.5 2-1.5 4 0 5 1.5-1 1.5-3 0-5z" fill="currentColor"></path>
+                    </svg>
+                    <span>New Account Registration</span>
+                </div>
+                <h2 class="auth-title">Join AgroVision AI</h2>
+                <p class="auth-desc">Create your profile to start logging tomato leaf diagnostics</p>
+            </div>
+
+            <!-- Flash Alert Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash-alert flash-{{ category }}">
+                                <span class="flash-icon">
+                                    {% if category == 'success' %}
+                                        ✓
+                                    {% elif category == 'error' %}
+                                        ⚠️
+                                    {% else %}
+                                        ℹ️
+                                    {% endif %}
+                                </span>
+                                <span class="flash-text">{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}" class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label for="full_name" class="form-label">Full Name</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </span>
+                        <input 
+                            type="text" 
+                            id="full_name" 
+                            name="full_name" 
+                            class="form-control" 
+                            placeholder="e.g. Ramesh Patel" 
+                            value="{{ full_name or '' }}" 
+                            required 
+                            autocomplete="name"
+                            autofocus
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        </span>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-control" 
+                            placeholder="farmer@agrovision.org" 
+                            value="{{ email or '' }}" 
+                            required 
+                            autocomplete="email"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="label-row">
+                        <label for="password" class="form-label">Password</label>
+                        <span class="label-hint">Min 6 characters</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        </span>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-control" 
+                            placeholder="Create a strong password" 
+                            required 
+                            minlength="6"
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="btn-toggle-password" id="togglePasswordBtn" title="Toggle password visibility" aria-label="Toggle password visibility">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        </span>
+                        <input 
+                            type="password" 
+                            id="confirm_password" 
+                            name="confirm_password" 
+                            class="form-control" 
+                            placeholder="Re-enter your password" 
+                            required 
+                            minlength="6"
+                            autocomplete="new-password"
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-auth-submit">
+                    <span>Create Free Account</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-arrow-icon"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </button>
+            </form>
+
+            <div class="auth-divider">
+                <span>Already have an account?</span>
+            </div>
+
+            <div class="auth-footer-links">
+                <a href="{{ url_for('login') }}" class="btn-auth-secondary">
+                    Sign In to Existing Account
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const toggleBtn = document.getElementById('togglePasswordBtn');
+    const pwdInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirm_password');
+    if (toggleBtn && pwdInput) {
+        toggleBtn.addEventListener('click', () => {
+            const isPassword = pwdInput.type === 'password';
+            pwdInput.type = isPassword ? 'text' : 'password';
+            if (confirmInput) {
+                confirmInput.type = isPassword ? 'text' : 'password';
+            }
+            toggleBtn.classList.toggle('active', isPassword);
+        });
+    }
+</script>
+{% endblock %}

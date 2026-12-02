@@ -1,0 +1,47 @@
+# Virtual Environments
+myenv/
+venv/
+env/
+.venv/
+
+# Python Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Local SQLite Database & Unused Legacy Assets
+agrovision.db
+*.db
+*.sqlite3
+*.csv
+*.pptx
+*.pdf
+copy.txt
+model_assets/potato_disease_model.pth
+
+# Uploads directory contents (Keep folder structure empty)
+uploads/*
+!uploads/.gitkeep
+
+# Git and Project Meta
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# IDE and Editor files
+.vscode/
+.idea/
+.gemini/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Testing & Logs
+test_app.py
+*.log

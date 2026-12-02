@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+
+{% block title %}AgroVision AI — Tomato Leaf Disease Diagnostic & Quality Gatekeeper{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Banner -->
+    <section class="hero-section">
+        <div class="hero-text">
+            <span class="hero-pill">Deep Vision Model • 5 Diseases + Healthy Specialist</span>
+            <h1 class="hero-heading">AI-Assisted Tomato Leaf Disease Diagnostic</h1>
+            <p class="hero-desc">
+                Upload a tomato leaf photo to detect <strong>Bacterial Spot</strong>, <strong>Early Blight</strong>, <strong>Late Blight</strong>, <strong>Septoria Leaf Spot</strong>, <strong>Yellow Leaf Curl Virus</strong>, or confirm <strong>Healthy</strong> foliage. Includes automatic non-leaf photo rejection and agronomic cultural care advisories.
+            </p>
+        </div>
+
+        <!-- Quick Stats Ribbon -->
+        <div class="stats-ribbon stats-ribbon-tomato">
+            <div class="stat-box">
+                <span class="stat-number" id="stat-total">{{ stats.total }}</span>
+                <span class="stat-label">Total Scans</span>
+            </div>
+            <div class="stat-box healthy">
+                <span class="stat-number" id="stat-healthy">{{ stats.healthy }}</span>
+                <span class="stat-label">Healthy</span>
+            </div>
+            <div class="stat-box bacterial">
+                <span class="stat-number" id="stat-bacterial">{{ stats.bacterial_spot }}</span>
+                <span class="stat-label">Bacterial Spot</span>
+            </div>
+            <div class="stat-box early">
+                <span class="stat-number" id="stat-early">{{ stats.early_blight }}</span>
+                <span class="stat-label">Early Blight</span>
+            </div>
+            <div class="stat-box late">
+                <span class="stat-number" id="stat-late">{{ stats.late_blight }}</span>
+                <span class="stat-label">Late Blight</span>
+            </div>
+            <div class="stat-box septoria">
+                <span class="stat-number" id="stat-septoria">{{ stats.septoria_leaf_spot }}</span>
+                <span class="stat-label">Septoria Spot</span>
+            </div>
+            <div class="stat-box ylcv">
+                <span class="stat-number" id="stat-ylcv">{{ stats.yellow_leaf_curl_virus }}</span>
+                <span class="stat-label">Leaf Curl Virus</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Diagnostic Workspace -->
+    <div class="workspace-grid">
+        <!-- Left Column: Input Card -->
+        <div class="card upload-card">
+            <div class="card-header">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-icon">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Upload Tomato Leaf
+                </h2>
+                <span class="badge-tag">JPEG, PNG, WEBP</span>
+            </div>
+
+            <!-- Drag and Drop Zone -->
+            <div class="drop-zone" id="drop-zone">
+                <input type="file" id="file-input" accept="image/png, image/jpeg, image/jpg, image/webp" class="file-input">
+                
+                <div class="drop-prompt" id="drop-prompt">
+                    <div class="upload-icon-circle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                    <p class="drop-title">Drag & drop tomato leaf image here</p>
+                    <p class="drop-subtitle">or <button type="button" class="btn-link" id="browse-btn">browse your device</button></p>
+                    <span class="drop-hint">Single clear leaf • Smart non-leaf filter will reject invalid photos</span>
+                </div>
+
+                <!-- Live Preview Container -->
+                <div class="preview-container hidden" id="preview-container">
+                    <img id="image-preview" src="" alt="Selected Leaf Preview" class="preview-image">
+                    <button type="button" class="btn-remove-preview" id="btn-remove" title="Remove image">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="preview-meta">
+                        <span id="preview-filename">tomato_leaf.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sample Image Quick-Select (Ideal for Viva Demonstration) -->
+            <div class="sample-section">
+                <div class="sample-header">
+                    <span class="sample-title">Quick Test with Verified Samples:</span>
+                    <span class="sample-subtext">1-Click instant viva demo (6 conditions + 1 wrong photo test)</span>
+                </div>
+                <div class="sample-grid sample-grid-extended">
+                    <button type="button" class="sample-card" data-sample="sample_bacterial_spot.jpg" title="Test with Bacterial Spot">
+                        <img src="{{ url_for('serve_sample', filename='sample_bacterial_spot.jpg') }}" alt="Bacterial Spot">
+                        <span class="sample-name">Bacterial Spot</span>
+                    </button>
+                    <button type="button" class="sample-card" data-sample="sample_early_blight.jpg" title="Test with Early Blight">
+                        <img src="{{ url_for('serve_sample', filename='sample_early_blight.jpg') }}" alt="Early Blight">
+                        <span class="sample-name">Early Blight</span>
+                    </button>
+                    <button type="button" class="sample-card" data-sample="sample_late_blight.jpg" title="Test with Late Blight">
+                        <img src="{{ url_for('serve_sample', filename='sample_late_blight.jpg') }}" alt="Late Blight">
+                        <span class="sample-name">Late Blight</span>
+                    </button>
+                    <button type="button" class="sample-card" data-sample="sample_septoria_leaf_spot.jpg" title="Test with Septoria Spot">
+                        <img src="{{ url_for('serve_sample', filename='sample_septoria_leaf_spot.jpg') }}" alt="Septoria Spot">
+                        <span class="sample-name">Septoria Spot</span>
+                    </button>
+                    <button type="button" class="sample-card" data-sample="sample_yellow_leaf_curl_virus.jpg" title="Test with Leaf Curl Virus">
+                        <img src="{{ url_for('serve_sample', filename='sample_yellow_leaf_curl_virus.jpg') }}" alt="Yellow Leaf Curl">
+                        <span class="sample-name">Leaf Curl Virus</span>
+                    </button>
+                    <button type="button" class="sample-card" data-sample="sample_healthy.jpg" title="Test with Healthy Tomato Leaf">
+                        <img src="{{ url_for('serve_sample', filename='sample_healthy.jpg') }}" alt="Healthy Leaf">
+                        <span class="sample-name">Healthy Leaf</span>
+                    </button>
+                    <button type="button" class="sample-card sample-card-wrong" data-sample="sample_wrong_car.jpg" title="Test Invalid Image Filter">
+                        <img src="{{ url_for('serve_sample', filename='sample_wrong_car.jpg') }}" alt="Wrong Photo">
+                        <span class="sample-name text-danger">⚠️ Wrong Photo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Submit Action -->
+            <div class="action-footer">
+                <button type="button" class="btn btn-primary" id="btn-analyze" disabled>
+                    <span class="btn-content">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <span>Analyze Tomato Leaf</span>
+                    </span>
+                    <span class="spinner hidden" id="loading-spinner"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Column: Results & Guidance Display -->
+        <div class="card result-card" id="result-card">
+            <!-- Empty Placeholder State -->
+            <div class="placeholder-state" id="placeholder-state">
+                <div class="placeholder-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                </div>
+                <h3>Awaiting Tomato Leaf Image</h3>
+                <p>Upload a tomato leaf photo or click one of the verified sample cards to run the AI classification & leaf validation engine.</p>
+                <div class="features-list">
+                    <div class="feature-item">
+                        <span class="dot"></span> Smart Non-Leaf Image Judgment Filter
+                    </div>
+                    <div class="feature-item">
+                        <span class="dot"></span> 5 Common Tomato Diseases + Healthy Condition
+                    </div>
+                    <div class="feature-item">
+                        <span class="dot"></span> Calibrated Softmax Confidence Meter
+                    </div>
+                    <div class="feature-item">
+                        <span class="dot"></span> General Cultural Care & Prevention Advisory
+                    </div>
+                    <div class="feature-item">
+                        <span class="dot"></span> Automatic SQLite History Persistence
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="analyzing-state hidden" id="analyzing-state">
+                <div class="pulsing-leaf">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor"></circle>
+                        <path d="M12 3c-1.5 2-1.5 4 0 5 1.5-1 1.5-3 0-5z" fill="currentColor"></path>
+                    </svg>
+                </div>
+                <h3>Validating Image & Analyzing Foliage...</h3>
+                <p>Verifying plant leaf characteristics, extracting foliar lesions, and computing disease probabilities.</p>
+            </div>
+
+            <!-- Invalid Photo / Non-Leaf Alert State -->
+            <div class="invalid-state hidden" id="invalid-state">
+                <div class="invalid-icon-circle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                </div>
+                <h3 class="invalid-title">Please Upload a Valid Photo</h3>
+                <p class="invalid-msg" id="invalid-msg">The uploaded image does not appear to be a crop leaf. Our quality gatekeeper rejected this photo to prevent false diagnosis.</p>
+                <div class="invalid-guidelines">
+                    <h4>Tips for a valid photo:</h4>
+                    <ul>
+                        <li>Photograph a single tomato leaf in clear natural lighting.</li>
+                        <li>Avoid uploading selfies, vehicles, documents, or non-botanical items.</li>
+                        <li>Place the leaf against a plain background or show the leaf clearly on the plant.</li>
+                    </ul>
+                </div>
+                <button type="button" class="btn btn-primary mt-3" id="btn-try-again">
+                    <span>Try Another Photo</span>
+                </button>
+            </div>
+
+            <!-- Active Results Container -->
+            <div class="results-content hidden" id="results-content">
+                <!-- Top Result Header -->
+                <div class="result-top-bar">
+                    <div class="condition-badge" id="condition-badge">
+                        <span class="condition-status-dot"></span>
+                        <span id="result-condition">Healthy</span>
+                    </div>
+                    <div class="save-status">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                        </svg>
+                        <span>Saved to SQLite</span>
+                    </div>
+                </div>
+
+                <!-- Primary Metrics Card -->
+                <div class="metrics-card">
+                    <div class="confidence-box">
+                        <span class="metric-label">Diagnostic Confidence</span>
+                        <div class="metric-value-row">
+                            <span class="metric-large" id="result-confidence">98.5%</span>
+                            <span class="metric-tag" id="result-severity">Low Risk</span>
+                        </div>
+                        <div class="confidence-bar-bg">
+                            <div class="confidence-bar-fill" id="confidence-bar-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <div class="scientific-box">
+                        <span class="metric-label">Botanical / Pathogen Data</span>
+                        <p class="scientific-name" id="result-scientific-name">Solanum lycopersicum</p>
+                        <p class="common-name" id="result-common-name">Healthy Tomato Foliage</p>
+                    </div>
+                </div>
+
+                <!-- Probability Distribution (All 6 Classes) -->
+                <div class="distribution-section">
+                    <h4>Class Probability Distribution</h4>
+                    <div class="distribution-bars">
+                        <div class="dist-row">
+                            <span class="dist-name">Bacterial Spot</span>
+                            <div class="dist-bar-track">
+                                <div class="dist-bar-fill bacterial-fill" id="dist-bacterial" style="width: 0%;"></div>
+                            </div>
+                            <span class="dist-pct" id="dist-bacterial-pct">0%</span>
+                        </div>
+                        <div class="dist-row">
+                            <span class="dist-name">Early Blight</span>
+                            <div class="dist-bar-track">
+                                <div class="dist-bar-fill early-fill" id="dist-early" style="width: 0%;"></div>
+                            </div>
+                            <span class="dist-pct" id="dist-early-pct">0%</span>
+                        </div>
+                        <div class="dist-row">
+                            <span class="dist-name">Late Blight</span>
+                            <div class="dist-bar-track">
+                                <div class="dist-bar-fill late-fill" id="dist-late" style="width: 0%;"></div>
+                            </div>
+                            <span class="dist-pct" id="dist-late-pct">0%</span>
+                        </div>
+                        <div class="dist-row">
+                            <span class="dist-name">Septoria Spot</span>
+                            <div class="dist-bar-track">
+                                <div class="dist-bar-fill septoria-fill" id="dist-septoria" style="width: 0%;"></div>
+                            </div>
+                            <span class="dist-pct" id="dist-septoria-pct">0%</span>
+                        </div>
+                        <div class="dist-row">
+                            <span class="dist-name">Leaf Curl Virus</span>
+                            <div class="dist-bar-track">
+                                <div class="dist-bar-fill ylcv-fill" id="dist-ylcv" style="width: 0%;"></div>
+                            </div>
+                            <span class="dist-pct" id="dist-ylcv-pct">0%</span>
+                        </div>
+                        <div class="dist-row">
+                            <span class="dist-name">Healthy Leaf</span>
+                            <div class="dist-bar-track">
+                                <div class="dist-bar-fill healthy-fill" id="dist-healthy" style="width: 0%;"></div>
+                            </div>
+                            <span class="dist-pct" id="dist-healthy-pct">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Symptoms Observed -->
+                <div class="info-block">
+                    <h4>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        Diagnostic Symptoms
+                    </h4>
+                    <ul class="symptoms-list" id="symptoms-list">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+
+                <!-- General Cultural & Agronomic Care Guidance -->
+                <div class="info-block guidance-block">
+                    <h4>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        General Cultural & Environmental Care Guidance
+                    </h4>
+                    <div class="guidance-advisory-note">
+                        <em>Advisory only: Focuses on moisture management, spacing, sanitation, vector trapping, and cultural practices. Does not prescribe chemical pesticides.</em>
+                    </div>
+                    <ul class="guidance-list" id="guidance-list">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+
+                <div class="result-actions">
+                    <a href="{{ url_for('history') }}" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span>View in Analysis History</span>
+                    </a>
+                    <button type="button" class="btn btn-outline" id="btn-reset-analysis">
+                        <span>New Analysis</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pathology & Symptoms Guide Section (Viva / Reference) -->
+    <section class="pathology-guide">
+        <div class="section-title">
+            <h2>Tomato Leaf Pathology Reference Guide</h2>
+            <p>Visual and agronomic reference for the 5 common tomato diseases and healthy foliage</p>
+        </div>
+
+        <div class="guide-grid guide-grid-6">
+            <!-- Bacterial Spot Guide -->
+            <div class="guide-card bacterial-card">
+                <div class="guide-badge bacterial">Bacterial Spot (Xanthomonas)</div>
+                <div class="guide-body">
+                    <h5>Key Visual Symptoms:</h5>
+                    <p>Small, greasy dark brown lesions with water-soaked halos, torn leaf margins with shot-hole appearance.</p>
+                    <h5>Favorable Climate:</h5>
+                    <p>Warm (24°C–30°C) with rain splashes, high humidity, and wet leaf canopy.</p>
+                    <h5>Core Cultural Control:</h5>
+                    <p>Plant hot-water-treated certified seeds, avoid handling wet plants, use drip irrigation.</p>
+                </div>
+            </div>
+
+            <!-- Early Blight Guide -->
+            <div class="guide-card early-card">
+                <div class="guide-badge early">Early Blight (Alternaria solani)</div>
+                <div class="guide-body">
+                    <h5>Key Visual Symptoms:</h5>
+                    <p>Concentric target-board rings on older foliage, dark brown circular lesions with yellow halos.</p>
+                    <h5>Favorable Climate:</h5>
+                    <p>Warm (24°C–29°C) weather with heavy morning dew and alternating dry periods.</p>
+                    <h5>Core Cultural Control:</h5>
+                    <p>Prune lower foliage touching soil, apply straw mulch, stake vines upright.</p>
+                </div>
+            </div>
+
+            <!-- Late Blight Guide -->
+            <div class="guide-card late-card">
+                <div class="guide-badge late">Late Blight (Phytophthora infestans)</div>
+                <div class="guide-body">
+                    <h5>Key Visual Symptoms:</h5>
+                    <p>Water-soaked irregular spots turning purplish-black, white downy mold underneath in humid air.</p>
+                    <h5>Favorable Climate:</h5>
+                    <p>Cool, cloudy, persistently damp weather (12°C–22°C, >90% humidity).</p>
+                    <h5>Core Cultural Control:</h5>
+                    <p>Grow resistant cultivars, bag and destroy infected plants, maximize soil drainage.</p>
+                </div>
+            </div>
+
+            <!-- Septoria Spot Guide -->
+            <div class="guide-card septoria-card">
+                <div class="guide-badge septoria">Septoria Leaf Spot (Septoria)</div>
+                <div class="guide-body">
+                    <h5>Key Visual Symptoms:</h5>
+                    <p>Numerous small spots with dark margins and gray centers containing tiny black specks (pycnidia).</p>
+                    <h5>Favorable Climate:</h5>
+                    <p>Moderate temperatures (20°C–25°C) and prolonged leaf moisture from rain or dew.</p>
+                    <h5>Core Cultural Control:</h5>
+                    <p>Bottom-prune spotted leaves, mulch soil surface, weed perimeter nightshades.</p>
+                </div>
+            </div>
+
+            <!-- Leaf Curl Virus Guide -->
+            <div class="guide-card ylcv-card">
+                <div class="guide-badge ylcv">Yellow Leaf Curl Virus (TYLCV)</div>
+                <div class="guide-body">
+                    <h5>Key Visual Symptoms:</h5>
+                    <p>Upward cupping of leaflet margins, intense yellowing, severe plant stunting and bushy growth.</p>
+                    <h5>Favorable Climate:</h5>
+                    <p>Hot, dry weather that promotes high silverleaf whitefly (Bemisia tabaci) populations.</p>
+                    <h5>Core Cultural Control:</h5>
+                    <p>Yellow sticky traps for whiteflies, 50-mesh nursery netting, reflective silver mulch.</p>
+                </div>
+            </div>
+
+            <!-- Healthy Guide -->
+            <div class="guide-card healthy-card">
+                <div class="guide-badge healthy">Healthy (Solanum lycopersicum)</div>
+                <div class="guide-body">
+                    <h5>Key Visual Symptoms:</h5>
+                    <p>Uniform vibrant green color, intact serrated edges, robust texture without necrotic spots or curling.</p>
+                    <h5>Favorable Climate:</h5>
+                    <p>Balanced direct sunlight (6–8 hrs), steady moisture, well-drained loam soil.</p>
+                    <h5>Core Cultural Control:</h5>
+                    <p>Regular 3-day scouting, even drip watering, balanced calcium and NPK nutrition.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

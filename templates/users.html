@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}User Directory & Database — AgroVision AI{% endblock %}
+
+{% block content %}
+<div class="container user-dir-page">
+    <div class="page-header">
+        <div class="page-title-group">
+            <span class="section-tag">Database Administration</span>
+            <h1 class="page-main-heading">Registered Farmers & User Directory</h1>
+            <p class="page-subheading">
+                All registered accounts and login activity persisted in the local SQLite database (<code>agrovision.db</code>).
+            </p>
+        </div>
+        <div class="page-header-actions">
+            <a href="{{ url_for('api_users') }}" target="_blank" class="btn btn-outline">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <span>View Raw JSON API</span>
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>Run New Diagnosis</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-icon metric-icon-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+            <div class="metric-content">
+                <div class="metric-value">{{ total_users }}</div>
+                <div class="metric-label">Registered Accounts</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon metric-icon-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </div>
+            <div class="metric-content">
+                <div class="metric-value">{{ stats.total }}</div>
+                <div class="metric-label">Total Leaf Diagnoses</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon metric-icon-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <div class="metric-content">
+                <div class="metric-value">PBKDF2-SHA256</div>
+                <div class="metric-label">Password Protection</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon metric-icon-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            </div>
+            <div class="metric-content">
+                <div class="metric-value">agrovision.db</div>
+                <div class="metric-label">Storage Engine</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table Card -->
+    <div class="content-card">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">All Registered User Records</h3>
+                <p class="card-subtitle">Passwords are cryptographically hashed; only non-sensitive account metadata is shown.</p>
+            </div>
+            <span class="badge-count">{{ users|length }} User{% if users|length != 1 %}s{% endif %}</span>
+        </div>
+
+        {% if users %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Full Name</th>
+                            <th>Email Address</th>
+                            <th>Registration Date</th>
+                            <th>Last Login</th>
+                            <th>Account Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                            <tr>
+                                <td>
+                                    <span class="user-id-pill">#{{ u.id }}</span>
+                                </td>
+                                <td>
+                                    <div class="user-name-cell">
+                                        <div class="user-avatar-circle">
+                                            {{ u.full_name[:1]|upper }}
+                                        </div>
+                                        <strong>{{ u.full_name }}</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="user-email-text">{{ u.email }}</span>
+                                </td>
+                                <td>
+                                    <span class="date-text">{{ u.created_at }}</span>
+                                </td>
+                                <td>
+                                    <span class="login-text">
+                                        {% if u.last_login %}
+                                            {{ u.last_login }}
+                                        {% else %}
+                                            <span class="text-muted">Not recorded</span>
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-pill status-active">
+                                        <span class="status-dot"></span>
+                                        Active
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">👥</div>
+                <h3>No Users Registered Yet</h3>
+                <p>Register an account on the Sign Up page to see user records populated here.</p>
+                <a href="{{ url_for('register') }}" class="btn btn-primary" style="margin-top: 16px;">Create First Account</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Developer & Viva Knowledge Card -->
+    <div class="guide-card">
+        <div class="guide-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="guide-icon"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <h4>How to Access & Export User Data (For Viva & Presentation)</h4>
+        </div>
+        <div class="guide-grid">
+            <div class="guide-item">
+                <h5>1. SQLite Command Line (Terminal)</h5>
+                <pre><code>sqlite3 agrovision.db "SELECT id, full_name, email, created_at, last_login FROM users;"</code></pre>
+            </div>
+            <div class="guide-item">
+                <h5>2. Python Script (Direct Connection)</h5>
+                <pre><code>import sqlite3
+conn = sqlite3.connect('agrovision.db')
+for row in conn.execute('SELECT * FROM users'):
+    print(row)</code></pre>
+            </div>
+            <div class="guide-item">
+                <h5>3. Web API (JSON Response)</h5>
+                <pre><code>curl http://localhost:5000/api/users</code></pre>
+            </div>
+            <div class="guide-item">
+                <h5>4. GUI DB Viewers</h5>
+                <p>Open <code>agrovision.db</code> in <strong>DB Browser for SQLite</strong> or VS Code SQLite Viewer extension to browse or export as CSV/Excel.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

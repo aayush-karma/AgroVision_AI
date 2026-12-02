@@ -1,0 +1,42 @@
+# Virtual Environments
+myenv/
+venv/
+env/
+.venv/
+
+# Python Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Local SQLite Database & Reports (Do not push test users/data to GitHub)
+agrovision.db
+*.db
+*.sqlite3
+*.csv
+
+# Runtime Uploaded Images (Keep folder structure via .gitkeep)
+uploads/*
+!uploads/.gitkeep
+
+# Unused Legacy Model (198 MB - exceeds GitHub 100 MB limit)
+model_assets/potato_disease_model.pth
+
+# Local Docs, Presentations & Temp Scratch Files
+*.pptx
+*.pdf
+copy.txt
+build_presentation.py
+generate_viva_guide.py
+AgroVision_AI_Complete_Viva_Guide_and_Presentation_Handbook.md
+
+# IDE, OS & Logs
+.vscode/
+.idea/
+.gemini/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
